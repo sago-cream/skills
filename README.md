@@ -39,6 +39,8 @@ npx skills add sago-cream/skills -g
 
 ### Quicker Git Workflow
 
+- [$app-release](https://github.com/sago-cream/skills/tree/main/app-release): Prepares notes and verified candidates, handles retries, and publishes the tested app or package through its configured release workflow.
+
 - [$pr](https://github.com/sago-cream/skills/tree/main/pr): Reviews committed changes and publishes a maintainer-ready draft pull request.
 - [$chill](chill): Keeps discarded implementation attempts out of product history.
 
