@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Review changes and publish one or more draft PRs. Use when asked to create or update a pull request.
+description: Review changes and publish one or more draft PRs. Use when asked to publish changes, create or update PRs, or merge finished work.
 ---
 
 ## Preflight
@@ -11,10 +11,11 @@ description: Review changes and publish one or more draft PRs. Use when asked to
 
 ## Scope
 
-- Split fixes that can ship independently. A shared theme like “reliability” is not enough to combine them.
-- Assess whether the finished work belongs in one PR based on purpose, dependencies, reviewability, and risk. Size alone is not a reason to split: keep a large change together when it forms one coherent unit. Split only when meaningful boundaries make the changes better reviewed or shipped separately.
-- If the changes do not fit together, split them into as many coherent PRs as needed using your judgment. Explain the grouping and proceed without asking the user to choose routine boundaries; honor explicit scope constraints.
-- Preserve all intended finished work. Give independent changes separate branches from the preflight base; stack dependent PRs only when needed and state their order and dependencies. Keep each PR's diff focused on its own change and run this workflow, including preflight, review, checks, and publication, for each PR.
+- Before committing or publishing, list the distinct outcomes the user requested, including follow-ups. Apply the independent rollback test to each feature, fix, refactor, and configuration change. If you can revert one outcome while keeping the others working, give it a separate PR. Keep tests, documentation, and wiring with the outcome they support.
+- Combine outcomes only when the user explicitly asks for one PR or separating them would leave a broken or unusable intermediate state even with ordered PRs. “Merge our work” authorizes merging the resulting PRs. It does not specify a single PR.
+- Shared files, a common theme, the same conversation, an existing commit, and a shared deployment target do not justify combining outcomes. For example, model lookup, a change to the default model, and message mirroring each get their own PR.
+- State the grouping and reasons before publication. Proceed without asking the user to pick routine boundaries. Recheck scope if new work arrives before merge.
+- Preserve all intended work. Branch independent PRs from the preflight base. Stack dependent PRs only when needed and state their order and dependencies. Run preflight, review, checks, and publication for each PR.
 
 ## Review
 

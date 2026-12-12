@@ -40,7 +40,7 @@ npx skills add sago-cream/skills -g
 ### Quicker Git Workflow
 
 
-- [$pr](https://github.com/sago-cream/skills/tree/main/pr): Reviews committed changes and publishes a maintainer-ready draft pull request.
+- [$pr](https://github.com/sago-cream/skills/tree/main/pr): Reviews finished work and publishes a separate draft PR for each independently reversible outcome.
 - [$chill](chill): Keeps discarded implementation attempts out of product history.
 
 See [third-party attribution](THIRD_PARTY.md) for original authors, sources, and licenses.
