@@ -1,4 +1,4 @@
 interface:
   display_name: "PR"
-  short_description: "Review and publish a draft PR to the branch remote"
-  default_prompt: "Use $pr to review the finished work and publish a draft PR to this branch's remote repository."
+  short_description: "Split independently shippable changes into focused PRs"
+  default_prompt: "Use $pr to apply the independent rollback test, explain the grouping, and publish focused draft PRs to this branch's remote repository."
