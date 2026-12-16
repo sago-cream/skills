@@ -35,6 +35,7 @@ npx skills add sago-cream/skills -g
 
 ### Home Networking
 
+- [$box-network-guard](box-network-guard): Routes campus work through T3 on box and keeps the Mac’s network settings intact.
 - [$home-vpn](https://github.com/sago-cream/skills/tree/main/home-vpn): Turns the home VPN on or off across box and Mac, restoring NTHUSA when off.
 
 ### Quicker Git Workflow
