@@ -1,14 +1,3 @@
-'use strict';
-const BOARD = JSON.parse(document.getElementById('board-data').textContent);
-const $ = id => document.getElementById(id);
-function fitViewport() {
-  if (window.self === window.top) {
-    document.documentElement.style.setProperty('--dg-viewport', window.innerHeight + 'px');
-    document.body.classList.add('viewport-page');
-  }
-}
-fitViewport();
-window.addEventListener('resize', fitViewport);
 const CHOICES = ['accept', 'decline'];
 const FILTERS = ['pending', 'all', 'accept', 'decline', 'notes'];
 const key = 'before-after-review:' + BOARD.id + ':' + BOARD.version;
@@ -22,8 +11,6 @@ const orderedItems = [...itemGroups.values()].flat();
 const devices = ['desktop', 'mobile'].filter(name => items.some(item =>
   item.variants?.[name] || item.stages?.some(stage => stage.variants?.[name])));
 const byId = new Map(items.map(item => [item.id, item]));
-const safe = value => String(value ?? '').replace(/[&<>"']/g,
-  char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 let stored = {};
 try { stored = JSON.parse(localStorage.getItem(key)) || {}; } catch {}
 function cleanDecisions(raw) {
@@ -167,8 +154,8 @@ function render() {
   $('source').hidden = !/^https:\/\//.test(selected.sourceUrl || '');
   if (!$('source').hidden) $('source').href = selected.sourceUrl;
   $('device-controls').hidden = devices.length < 2;
+  showDevice(device);
   for (const name of ['desktop','mobile']) {
-    $(name).setAttribute('aria-pressed', String(device === name));
     $(name).disabled = devices.length < 2 || !devices.includes(name);
   }
   $('context-toggle').setAttribute('aria-pressed', String(fullContext));
@@ -214,8 +201,6 @@ function setFilter(value) {
   const list = visible();
   choose((list.includes(selected) ? selected : list[0])?.id);
 }
-$('board-title').textContent = BOARD.title;
-document.title = BOARD.title;
 $('filter').onchange = () => setFilter($('filter').value);
 $('change-list').onclick = event => {
   const button = event.target.closest('[data-id]');
@@ -236,10 +221,7 @@ $('note').oninput = () => {
   $('stale').hidden = !stale(selected);
   persist();
 };
-$('menu').onclick = () => {
-  const open = document.body.classList.toggle('sidebar-open');
-  $('menu').setAttribute('aria-expanded',String(open));
-};
+$('menu').onclick = () => showSidebar(!document.body.classList.contains('sidebar-open'));
 function setDevice(name) {
   if (devices.length < 2 || !devices.includes(name)) return;
   device = name;

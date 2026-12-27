@@ -1,5 +1,7 @@
-"""Build an offline decision board from a change catalog and local screenshots."""
+"""Build a portable review board from changes or screen groups."""
 import argparse
+import base64
+import html
 import hashlib
 import json
 import re
@@ -110,13 +112,131 @@ def check_baseline(data, path):
                     raise ValueError(f'{change["id"]}/{device}: keep the original Before capture')
 
 
-def build(manifest, output, decisions=None, baseline=None):
+FLOW_IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+               ".webp": "image/webp", ".gif": "image/gif"}
+
+
+def has_preview(source):
+    if not isinstance(source, dict):
+        raise ValueError("A device preview must be an object")
+    supplied = [key for key in ("html", "file") if key in source]
+    if len(supplied) > 1:
+        raise ValueError("A preview must use either file or html, not both")
+    if supplied and (not isinstance(source[supplied[0]], str) or not source[supplied[0]].strip()):
+        raise ValueError("Preview file/html must be a nonempty string")
+    return bool(supplied)
+
+
+def pack_preview(source, base_dir, name):
+    if "file" not in source:
+        return
+    path = base_dir / source["file"]
+    suffix = path.suffix.lower()
+    if suffix in (".html", ".htm"):
+        preview = path.read_text(encoding="utf-8")
+        if not preview.strip():
+            raise ValueError(f"Empty preview: {path}")
+    elif suffix in FLOW_IMAGE_TYPES:
+        encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+        alt = html.escape(source.get("alt", name), quote=True)
+        preview = ('<!doctype html><html><head><meta name="viewport" '
+                   'content="width=device-width,initial-scale=1"><style>'
+                   'html,body{margin:0;background:#000}img{display:block;width:100%;height:auto}'
+                   '</style></head><body><img alt="' + alt + '" src="data:'
+                   + FLOW_IMAGE_TYPES[suffix] + ';base64,' + encoded + '"></body></html>')
+    else:
+        raise ValueError(f"Unsupported preview file type: {path.suffix}")
+    source["html"] = preview
+    del source["file"]  # Local authoring paths do not belong in the portable artifact.
+
+
+def validate_flow(data, custom_renderer):
+    identifier(data.get("id"))
+    if not data.get("title") or not data.get("groups"):
+        raise ValueError("Board title and nonempty groups are required")
+    groups, states = set(), set()
+    for group in data["groups"]:
+        identifier(group.get("id"))
+        if group["id"] in groups or not group.get("title") or not group.get("states"):
+            raise ValueError("Sections need unique IDs, titles, and states")
+        groups.add(group["id"])
+        for state in group["states"]:
+            identifier(state.get("id"))
+            if state["id"] in states or not state.get("name"):
+                raise ValueError("States need globally unique IDs and names")
+            states.add(state["id"])
+            if not custom_renderer:
+                shared = has_preview(state)
+                paired = [has_preview(state.get(v, {})) for v in ("desktop", "mobile")]
+                if not shared and not all(paired):
+                    raise ValueError(f"State {state['id']} needs a shared preview or both device previews")
+                if shared and any(paired):
+                    raise ValueError(f"State {state['id']} must use shared or paired previews, not both")
+    if data.get("initialState") and data["initialState"] not in states:
+        raise ValueError("initialState must exist in the catalog")
+    if set(data.get("viewports", {})) - {"desktop", "mobile"}:
+        raise ValueError("Only desktop and mobile viewports are supported")
+    for viewport in data.get("viewports", {}).values():
+        if not all(isinstance(viewport.get(k), int) and 240 <= viewport[k] <= 4096
+                   for k in ("width", "height")):
+            raise ValueError("Viewport dimensions must be integers from 240 to 4096")
+
+
+def write_board(data, output, renderer=None):
+    assets = Path(__file__).resolve().parent.parent / 'assets'
+    def read(name):
+        return (assets / name).read_text(encoding='utf-8')
+
+    screens = 'groups' in data
+    mode = 'screens' if screens else 'changes'
+    template = re.sub(r'<!-- (screens|changes) -->(.*?)<!-- /\1 -->',
+                      lambda m: m[2] if m[1] == mode else '', read('board.html'), flags=re.S)
+    css = read('board.css') + (read('flow.css') if screens else '')
+    script = read('flow.js').replace('/* RENDERER */', renderer) if screens else read('board.js')
+    encoded = json.dumps(data, ensure_ascii=False, sort_keys=not screens,
+                         separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+    parts = {'/* BOARD_CSS */': css, '/* BOARD_JS */': read('common.js') + script,
+             '<!-- BOARD_DATA -->': '<script id="board-data" type="application/json">' + encoded + '</script>'}
+    result = re.sub('|'.join(map(re.escape, parts)), lambda match: parts[match[0]], template)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with output.open('w', encoding='utf-8', newline='\n') as stream:
+        stream.write(result)
+    return result
+
+
+def build_flow(data, manifest, output, renderer, resources):
+    validate_flow(data, bool(renderer))
+    if not renderer:
+        for group in data["groups"]:
+            for state in group["states"]:
+                pack_preview(state, manifest.parent, state["name"])
+                for variant in ("desktop", "mobile"):
+                    if variant in state:
+                        pack_preview(state[variant], manifest.parent, state["name"])
+    data["resources"] = json.loads(resources.read_text(encoding="utf-8")) if resources else {}
+    renderer = renderer.read_text(encoding="utf-8") if renderer else (
+        "function renderPreview(state, variant) { return state[variant.id]?.html || state.html; }"
+    )
+    if "</script" in renderer.lower():
+        raise ValueError("Renderer source must escape closing script tags")
+    write_board(data, output, renderer)
+    return {'output': str(output.resolve()), 'sections': len(data['groups']),
+            'states': sum(len(g['states']) for g in data['groups']), 'bytes': output.stat().st_size}
+
+
+def build(manifest, output, decisions=None, baseline=None, *, renderer=None, resources=None):
     manifest, output = Path(manifest), Path(output)
     if decisions is not None and baseline is None:
         raise ValueError('Rebuilding with decisions requires --baseline original.html')
     if baseline is not None and Path(baseline).resolve() == output.resolve():
         raise ValueError('Keep the original baseline separate from the rebuilt output')
     data = json.loads(manifest.read_text(encoding='utf-8'))
+    if 'groups' in data:
+        if 'changes' in data or baseline is not None or decisions is not None:
+            raise ValueError('Screen groups cannot include changes, a baseline or decisions')
+        return build_flow(data, manifest, output, renderer, resources)
+    if renderer is not None or resources is not None:
+        raise ValueError('Renderer and resources require screen groups')
     identifier(data.get('id'))
     if not isinstance(data.get('title'), str) or not data['title'].strip():
         raise ValueError('A board title is required')
@@ -162,15 +282,7 @@ def build(manifest, output, decisions=None, baseline=None):
     data['assets'] = assets
     data.pop('version', None)
     data['version'] = fingerprint(data)
-    root = Path(__file__).resolve().parent.parent
-    template = (root / 'assets' / 'board.html').read_text(encoding='utf-8')
-    data_json = json.dumps(data, sort_keys=True, ensure_ascii=False,
-                           separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
-    result = template.replace('/* BOARD_CSS */', (root / 'assets' / 'board.css').read_text())
-    result = result.replace('/* BOARD_JS */', (root / 'assets' / 'board.js').read_text())
-    result = result.replace('<!-- BOARD_DATA -->', '<script id="board-data" type="application/json">' + data_json + '</script>')
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(result, encoding='utf-8', newline='\n')
+    result = write_board(data, output)
     return {'output': str(output.resolve()), 'changes': len(ids), 'images': len(assets),
             'sha256': hashlib.sha256(result.encode()).hexdigest()}
 
@@ -181,5 +293,8 @@ if __name__ == '__main__':
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--decisions', type=Path, help='Previous decision JSON for this board and original baseline')
     parser.add_argument('--baseline', type=Path, help='Original board HTML; required with --decisions')
+    parser.add_argument('--renderer', type=Path, help='Screen preview adapter')
+    parser.add_argument('--resources', type=Path, help='Screen preview assets')
     args = parser.parse_args()
-    print(json.dumps(build(args.manifest, args.output, args.decisions, args.baseline)))
+    print(json.dumps(build(args.manifest, args.output, args.decisions, args.baseline,
+                           renderer=args.renderer, resources=args.resources)))
