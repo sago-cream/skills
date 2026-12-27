@@ -42,6 +42,6 @@ npx skills add sago-cream/skills -g
 - [$pr](https://github.com/sago-cream/skills/tree/main/pr): Reviews finished work and publishes a separate draft PR for each independently reversible outcome.
 - [$chill](chill): Keeps discarded implementation attempts out of product history.
 
-Browse [retired skills](ARCHIVE.md) for previous versions.
+Browse [retired skills](archive/README.md) for previous versions.
 
 See [third-party attribution](THIRD_PARTY.md) for original authors, sources, and licenses.
