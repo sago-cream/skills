@@ -7,7 +7,6 @@ These skills retain source wording or code examples. Their original authorship a
 | Adaptation | Original authors and skills | Sources and license notices |
 | --- | --- | --- |
 | `design` | Emil Kowalski, `emil-design-eng`; Jakub Krehel, `make-interfaces-feel-better` | [Attribution and changes](design/UPSTREAM.md) |
-| `improve-codebase-architecture` | Matt Pocock, `codebase-design` and `improve-codebase-architecture` | [Attribution and changes](improve-codebase-architecture/UPSTREAM.md) |
 
 [Import PR #12](https://github.com/sago-cream/skills/pull/12) contains the unchanged originals. `upstream-skills.json` preserves their commit hashes, source paths, and file checksums as a historical baseline; it is not a checksum manifest of the current adaptations. Each adaptation's UPSTREAM.md explains the transformation and links directly to the pinned upstream files.
 
