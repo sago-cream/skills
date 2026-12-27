@@ -40,6 +40,21 @@ class BoardBuildTest(unittest.TestCase):
         source.write_text(json.dumps(record))
         return source
 
+    def test_screen_mode_is_portable_and_separate(self):
+        self.data = {'id': 'shop', 'title': 'Shop', 'groups': [
+            {'id': 'cart', 'title': 'Cart', 'states': [
+                {'id': 'empty', 'name': 'Empty', 'html': '<p>/* BOARD_JS */</p>'}]}]}
+        html, data = self.build()
+        self.assertEqual(html, self.build('second.html')[0])
+        self.assertIn('id="preview-mobile"', html)
+        self.assertNotIn('id="copy-result"', html)
+        self.assertEqual(data['groups'][0]['states'][0]['html'], '<p>/* BOARD_JS */</p>')
+        with self.assertRaisesRegex(ValueError, 'Screen groups'):
+            self.build(baseline=self.root / 'out.html', name='revision.html')
+        self.data['changes'] = []
+        with self.assertRaisesRegex(ValueError, 'Screen groups'):
+            self.build()
+
     def test_reproducible_portable_and_deduplicated(self):
         first, data = self.build()
         self.assertEqual(first, self.build('second.html')[0])

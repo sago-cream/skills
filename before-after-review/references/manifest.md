@@ -23,3 +23,9 @@ Paths resolve relative to the manifest and are replaced with embedded content. H
 Screenshots fit viewport width and scroll vertically. Match configured dimensions to actual captures. Do not substitute a scaled desktop capture for mobile; use explicit unavailable HTML when a capture is missing. Desktop width is the minimum logical width and its height fills the pane; mobile retains its dimensions and scales down to fit.
 
 Retain IDs when refreshing a review to preserve browser settlement, expanded sections, sidebar collapse, device mode, and selection. New states start unsettled; obsolete stored IDs are ignored. Hash deep links override saved selection. Use a new board ID for an independent review.
+
+## Review screens
+
+Copy `assets/starter/` into the workspace. Prefer actual components with deterministic synthetic fixtures. Keep the viewer unchanged unless requested. For compiled apps needing shared embedded assets or fixture callbacks, use the [adapter](renderer.md).
+
+Inspect every state on desktop and mobile for readiness and fixture errors. Check dialogs, errors and narrow layouts. For viewer changes also test selection, sizing, individual and bulk settlement, reopening, persistence, deep links, keyboard access and draft retention across toggles. Save a representative screenshot and identify static or unavailable previews. For skill tests build and inspect a real board.

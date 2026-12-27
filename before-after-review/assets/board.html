@@ -10,33 +10,37 @@
 <body>
 <div class="review-app">
   <header class="toolbar">
-    <button id="menu" aria-label="Toggle change list" aria-expanded="false" aria-controls="sidebar" title="Change list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
+    <button id="menu" aria-label="Toggle review list" aria-expanded="false" aria-controls="sidebar" title="Review list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button>
     <strong id="board-title"></strong><span id="progress" class="muted"></span>
-    <button id="copy-result">Copy result</button>
+    <!-- changes --><button id="copy-result">Copy result</button><!-- /changes -->
   </header>
   <div class="workspace">
-    <aside id="sidebar" aria-label="Changes"><div class="side-tools"><label class="sr-only" for="filter">Filter changes</label><select id="filter"><option value="pending">Needs review</option><option value="all">All changes</option><option value="accept">Accepted</option><option value="decline">Declined</option><option value="notes">With notes</option></select></div><nav id="change-list" aria-label="Changes by section"></nav></aside>
+    <aside id="sidebar" aria-label="Review items"><!-- changes --><div class="side-tools"><label class="sr-only" for="filter">Filter changes</label><select id="filter"><option value="pending">Needs review</option><option value="all">All changes</option><option value="accept">Accepted</option><option value="decline">Declined</option><option value="notes">With notes</option></select></div><nav id="change-list" aria-label="Changes by section"></nav><!-- /changes --><!-- screens --><nav class="navigation" id="sections" aria-label="UI sections and states"></nav><p class="storage-note" id="storage-note" hidden>Review choices are available for this session only.</p><!-- /screens --></aside>
     <main id="main">
-      <div class="change-heading"><div class="heading-top"><span id="section" class="muted"></span><span id="position" class="muted"></span></div><h1 id="change-title"></h1><p id="reason"></p><p id="stale" role="status" hidden>Comparison updated. Review this decision again; your previous choice and note are preserved.</p></div>
+      <div class="change-heading"><div class="heading-top"><span id="section" class="muted"></span><span id="position" class="muted"></span></div><h1 id="change-title"></h1><!-- changes --><p id="reason"></p><p id="stale" role="status" hidden>Comparison updated. Review this decision again; your previous choice and note are preserved.</p><!-- /changes --></div>
       <div id="review-content">
-        <div class="view-tools"><div id="device-controls" role="group" aria-label="Screenshot size"><button id="desktop" aria-pressed="true">Desktop</button><button id="mobile" aria-pressed="false">Phone <kbd>M</kbd></button></div><div id="stage-controls" role="group" aria-label="Captured state" hidden></div><button id="arrows" aria-pressed="true" hidden>Arrows <kbd>A</kbd></button><button id="context-toggle" aria-pressed="false">Full context <kbd>C</kbd></button></div>
-        <div id="comparison" class="comparison" tabindex="0" aria-label="Before and after"></div>
+        <div class="view-tools"><div id="device-controls" role="group" aria-label="Preview size"><button id="desktop" aria-pressed="true">Desktop</button><button id="mobile" aria-pressed="false">Phone <kbd>M</kbd></button></div><!-- changes --><div id="stage-controls" role="group" aria-label="Captured state" hidden></div><button id="arrows" aria-pressed="true" hidden>Arrows <kbd>A</kbd></button><button id="context-toggle" aria-pressed="false">Full context <kbd>C</kbd></button><!-- /changes --></div>
+        <!-- screens --><div class="preview-pane" id="preview-pane" role="region" aria-label="Desktop preview">
+<figure class="variant" data-variant="desktop" data-active="true"><div class="stage"><div class="frame-shell"><iframe class="app-frame" id="preview-desktop" title="Desktop preview" sandbox="allow-scripts allow-forms"></iframe></div></div><p class="preview-status" role="status"></p></figure>
+<figure class="variant" data-variant="mobile" data-active="false"><div class="stage"><div class="frame-shell"><iframe class="app-frame" id="preview-mobile" title="Mobile preview" sandbox="allow-scripts allow-forms"></iframe></div></div><p class="preview-status" role="status"></p></figure>
+</div><!-- /screens -->
+        <!-- changes --><div id="comparison" class="comparison" tabindex="0" aria-label="Before and after"></div>
         <details id="context"><summary>Context</summary><div class="context-grid"><div><strong>Before</strong><p id="before-text"></p></div><div><strong>After</strong><p id="after-text"></p></div></div><p id="evidence-note"></p><a id="source" target="_blank" rel="noreferrer">Source</a></details>
         <footer class="decision-panel">
           <div class="decision-row"><div class="decision-actions" role="group" aria-label="Decision"><button data-choice="accept" aria-pressed="false">Accept <kbd>1</kbd></button><button data-choice="decline" aria-pressed="false">Decline <kbd>2</kbd></button></div><div class="steps"><button id="prev">Previous <kbd>J</kbd></button><button id="next">Next <kbd>K</kbd></button></div></div>
           <label class="sr-only" for="note">Note for this change</label><textarea id="note" rows="2" placeholder="Add a note… (N)"></textarea>
-        </footer>
+        </footer><!-- /changes -->
       </div>
-      <div id="empty" hidden><h1 id="empty-title">No decisions left</h1><p id="empty-copy"></p><button id="show-all">View all changes</button></div>
+      <!-- changes --><div id="empty" hidden><h1 id="empty-title">No decisions left</h1><p id="empty-copy"></p><button id="show-all">View all changes</button></div><!-- /changes -->
     </main>
   </div>
 </div>
-<dialog id="review-complete" aria-labelledby="complete-title">
+<!-- changes --><dialog id="review-complete" aria-labelledby="complete-title">
   <div class="dialog-heading"><h2 id="complete-title">All changes are reviewed</h2><button id="dismiss-review" aria-label="Close review dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <div class="dialog-actions"><button id="continue-review" autofocus>Continue review</button><button id="complete-copy" class="primary">Copy result</button></div>
 </dialog>
 <div id="copy-toast" popover="manual" role="status" aria-live="polite"></div>
-<p id="announcement" class="sr-only" aria-live="polite"></p>
+<!-- /changes --><p id="announcement" class="sr-only" aria-live="polite"></p>
 <!-- BOARD_DATA -->
 <script>/* BOARD_JS */</script>
 </body>
