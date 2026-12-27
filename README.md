@@ -27,11 +27,9 @@ npx skills add sago-cream/skills -g
 - [$design](https://github.com/sago-cream/skills/tree/main/design): Builds and polishes interfaces, CSS, and motion without fighting the project’s design system.
 - [$font-cut](https://github.com/sago-cream/skills/tree/main/font-cut): Proposes a cleaner type system so Sol doesn't add 20 variants to your product :)
 
-### Better Codebase Architecture
+### Codebase Improvements
 
 - [$slot-machine](https://github.com/sago-cream/skills/tree/main/slot-machine): Finds and implements meaningful improvements across the codebase.
-- [$improve-codebase-architecture](https://github.com/sago-cream/skills/tree/main/improve-codebase-architecture): Combines Matt Pocock’s deep-module guidance and visual architecture review without the grilling loop.
-- [$improve-codebase-layout](https://github.com/sago-cream/skills/tree/main/improve-codebase-layout): Rearranges files and folders for newcomer navigation without redesigning modules.
 
 ### Home Networking
 
@@ -43,5 +41,7 @@ npx skills add sago-cream/skills -g
 
 - [$pr](https://github.com/sago-cream/skills/tree/main/pr): Reviews finished work and publishes a separate draft PR for each independently reversible outcome.
 - [$chill](chill): Keeps discarded implementation attempts out of product history.
+
+Browse [retired skills](ARCHIVE.md) for previous versions.
 
 See [third-party attribution](THIRD_PARTY.md) for original authors, sources, and licenses.
