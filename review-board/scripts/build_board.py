@@ -199,7 +199,8 @@ def write_board(data, output, renderer=None):
              '<!-- BOARD_DATA -->': '<script id="board-data" type="application/json">' + encoded + '</script>'}
     result = re.sub('|'.join(map(re.escape, parts)), lambda match: parts[match[0]], template)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(result, encoding='utf-8', newline='\n')
+    with output.open('w', encoding='utf-8', newline='\n') as stream:
+        stream.write(result)
     return result
 
 
