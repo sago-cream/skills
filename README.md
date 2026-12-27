@@ -22,7 +22,7 @@ npx skills add sago-cream/skills -g
 ### Better Design
 
 - [$design-grind](https://github.com/sago-cream/skills/tree/main/design-grind): Improves every meaningful UI state through independent scored reviews and a before/after decision board.
-- [$before-after-review](before-after-review): Review one preview per screen or compare paired captures with independent decisions and notes. Replaces `userflow-review`.
+- [$review-board](review-board): Say “fix this, board” to compare a verified fix with its baseline, or “board the checkout flow” to inspect current states.
 - [$design](https://github.com/sago-cream/skills/tree/main/design): Builds and polishes interfaces, CSS, and motion without fighting the project’s design system.
 - [$font-cut](https://github.com/sago-cream/skills/tree/main/font-cut): Proposes a cleaner type system so Sol doesn't add 20 variants to your product :)
 

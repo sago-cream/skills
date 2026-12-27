@@ -1,3 +1,3 @@
 interface:
-  display_name: "UI Review"
+  display_name: "Review Board"
   short_description: "Compare UI changes or review desktop and mobile flows"
